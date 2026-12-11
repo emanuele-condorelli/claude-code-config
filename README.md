@@ -97,9 +97,6 @@ A planner, an implementer, a debugger, an independent reviewer, a test runner an
 **Does `deny` in `settings.json` guarantee safety?**
 No. Patterns match command text and stop accidents and lazy injections; they do not replace a sandbox or a separate OS account. See [`SECURITY.md`](SECURITY.md).
 
-**Can I use these files with other tools (Cursor, Codex, Gemini CLI)?**
-The documents are plain Markdown and the ideas are tool-neutral, but the settings keys and agent frontmatter are Claude Code specific. They were not tested elsewhere.
-
 ## Contributing
 
 Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first: the bar is "measured or clearly labeled".
