@@ -23,11 +23,16 @@ Count tool calls by name from your own session transcripts. Example (Git Bash / 
 
 ```sh
 cd <CLAUDE_HOME>/projects && find . -name '*.jsonl' -mtime -30 -print0 \
-  | xargs -0 grep -ho '"type":"tool_use","id":"[^"]*","name":"[A-Za-z0-9_]*"' \
+  | xargs -0 grep -ho '"type":"tool_use","id":"[^"]*","name":"[^"]*"' \
   | sed 's/.*"name":"//; s/"$//' | sort | uniq -c | sort -rn
 ```
 
 Tested on Claude Code 2.1.332. The transcript format can change; if the count is empty, inspect one line of a transcript and adjust the pattern.
+
+**Check the count before you trust it.** An earlier version of this command used `[A-Za-z0-9_]*` for the name and silently dropped every tool with a hyphen in its name, which includes many MCP tools (for example `mcp__<server-with-hyphen>__<tool>`). In one setup that hid 8.3% of the calls (`measured`: 27,262 counted instead of 29,736) and made heavily used MCP servers look unused. Two sanity checks:
+
+1. The total must match an independent count, e.g. `grep -o '"type":"tool_use"' ... | wc -l` over the same files.
+2. Every MCP server you know you used this month must appear in the list. If one is missing, the pattern is wrong; do not cut it.
 
 Read the tail of that list. Candidates: tools with zero calls over a period that covers your normal work (weeks, not days), MCP servers you stopped using, skills you never invoke, agents for projects you no longer touch.
 

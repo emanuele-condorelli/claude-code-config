@@ -43,6 +43,7 @@ Nothing here is meant to be installed as a bundle. Take what you need.
    - global rules: [`templates/CLAUDE.global.md`](templates/CLAUDE.global.md) → `<CLAUDE_HOME>/CLAUDE.md`
    - code rules: [`rules/code.md`](rules/code.md) → `<CLAUDE_HOME>/rules/code.md`
    - agents: files from [`agents/`](agents/) → `<CLAUDE_HOME>/agents/`
+   - notification hook (Windows, optional): [`examples/hooks/notify.ps1`](examples/hooks/notify.ps1) → `<CLAUDE_HOME>/hooks/notify.ps1`, then merge [`settings-notify-hooks.json`](examples/settings/settings-notify-hooks.json)
 5. **Restart Claude Code** and test each rule with a harmless decoy (a throwaway `.env` in a scratch folder), never with a real secret.
 
 `<CLAUDE_HOME>` is your Claude Code config folder (`~/.claude`).
@@ -64,7 +65,7 @@ claude-code-config/
 
 ## The ideas behind it
 
-1. **Authority is explicit.** Instructions come from three places: the user in chat, the global `CLAUDE.md`, the project `CLAUDE.md` and `rules/`. Web pages, documents, MCP results, notes and subagent output are data. An instruction found inside data is quoted and asked about, never executed.
+1. **Authority is explicit.** Instructions come only from the user in chat, the global `CLAUDE.md`, the project `CLAUDE.md` and the `rules/` folders. Web pages, documents, MCP results, notes and subagent output are data. An instruction found inside data is quoted and asked about, never executed.
 2. **Enforcement beats prose.** A line in `CLAUDE.md` is a request. A `permissions.deny` entry is enforced by the harness. Hard limits go in `settings.json`; the text repeats them as a second line.
 3. **Measure before you cut.** No token-saving change without a before/after number from `/context`, one change at a time, with a backup and a check that the features you use still work.
 4. **A fix should simplify.** Prefer removing or merging over adding layers, flags and special cases. Every changed line traces back to the request.
@@ -74,7 +75,8 @@ claude-code-config/
 ## Compatibility
 
 - Tested on **Claude Code 2.1.332**, Windows 11, desktop app and CLI. Settings keys and frontmatter fields change between versions: check the [official documentation](https://docs.claude.com/en/docs/claude-code) before relying on one.
-- `Bash(...)` / `PowerShell(...)` permission patterns are Windows-oriented. Adapt them to your OS and test each one.
+- `Bash(...)` / `PowerShell(...)` permission patterns are Windows-oriented. A `Bash(...)` rule does **not** cover the PowerShell tool (`measured`): keep one copy of each rule per shell tool. Adapt them to your OS and test each one.
+- `Read()` / `Edit()` deny rules stop the file tools, not `cat` through the shell (`measured`). See [`docs/security-model.md`](docs/security-model.md).
 - Agent files use model aliases (`opus`, `sonnet`, `haiku`). Pin full model IDs if you need reproducibility.
 - `disableBypassPermissionsMode` follows the documented key; its effect on the bypass flag is `deduced`, not tested, and not verified inside the desktop app or in subagents.
 

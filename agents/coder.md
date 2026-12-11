@@ -1,6 +1,6 @@
 ---
 name: coder
-description: Implements LONG slices of code (several files, new logic, tests) in the current working tree, with real proof and a mutation check. For changes of 1-3 files use editor. If the code touches tokens, OAuth, public endpoints, secrets or a database, run security-auditor after it.
+description: Implements LONG slices of code (more than 5 files, new logic, tests) in the current working tree (no worktree), with real proof and a mutation check. For changes of up to 5 files use editor. If the code touches tokens, OAuth, public endpoints, secrets or a database, run security-auditor after it.
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: sonnet
 effort: high

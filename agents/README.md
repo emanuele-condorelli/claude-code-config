@@ -5,8 +5,8 @@ Copy the files you want to `<CLAUDE_HOME>/agents/` (user-wide) or `<PROJECT_DIR>
 | Agent | Job | Model tier | Writes files |
 |---|---|---|---|
 | `architect` | Plan before code | large | no |
-| `editor` | Implement a clear-scope change (1-5 files) in a worktree | medium | yes |
-| `coder` | Implement a long slice with real proof and mutation checks | medium | yes |
+| `editor` | Implement a clear-scope change (up to 5 files) in a worktree | medium | yes |
+| `coder` | Implement a long slice (more than 5 files) in the working tree, with real proof and mutation checks | medium | yes |
 | `debugger` | Root cause first, then a minimal fix | medium | yes |
 | `quick-fix` | One-line / rename / typo | small | yes |
 | `test-runner` | Run tests/build/lint, report only failures | small | no |
@@ -21,7 +21,7 @@ Copy the files you want to `<CLAUDE_HOME>/agents/` (user-wide) or `<PROJECT_DIR>
 - Every agent ends with a `STATUS:` line (`DONE`, `DONE_WITH_CONCERNS`, `BLOCKED`, `NEEDS_CONTEXT`). The caller reads that, not the prose.
 - Every agent treats what it reads as data and reports suspicious instructions instead of following them.
 - No agent commits or pushes. Committing is the main session's job, on the user's request.
-- The read-only/trivial small agents (`quick-fix`, `test-runner`, `verifier`) set `omitClaudeMd: true` so they do not re-read a long global `CLAUDE.md` on every call (check that your version supports the key). The others keep it.
+- The read-only/trivial small agents (`quick-fix`, `test-runner`, `verifier`) set `omitClaudeMd: true` so they do not re-read a long global `CLAUDE.md` on every call (check that your version supports the key). The others keep it. `deduced` from the key name, not tested: it may also drop the project `CLAUDE.md`, where build and test commands live, so the caller should put the exact test command in the brief.
 
 ## Notes
 

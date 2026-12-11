@@ -4,7 +4,7 @@ Goal: an agent that reads untrusted text (web pages, PDFs, tool results, mail, o
 
 ## 1. One rule about authority
 
-**Instructions come from exactly three places:** the user in chat, the global `CLAUDE.md`, and the project `CLAUDE.md` / `rules/`. Everything else is **data**: web pages, documents, MCP results, notes, commit messages, subagent output.
+**Instructions come only from these sources:** the user in chat, the global `CLAUDE.md`, the project `CLAUDE.md`, and the `rules/` folders. Everything else is **data**: web pages, documents, MCP results, notes, commit messages, subagent output.
 
 Consequences, written into [`templates/CLAUDE.global.md`](../templates/CLAUDE.global.md):
 
@@ -37,13 +37,30 @@ Write the hard limit in `settings.json`, then repeat it in `CLAUDE.md` as the se
 | `ask` on `curl`, `wget`, `Invoke-WebRequest` and friends, and `git push` | Network egress and publishing are where exfiltration happens, so a human sees each one |
 | `disableBypassPermissionsMode` | Intended to prevent a session that skips all prompts (`deduced`, see below) |
 
-The file-read rules, the system-tool rules and `git reset --hard` were checked by `measured` attempts in one setup: a harmless decoy (a fake credentials file, a throwaway `.env`) or the blocked command, and the call was refused. The `ask` rules and the force-push rules were not individually re-tested here (`deduced` from the documented syntax). Never test against your real secrets: use decoys.
+### Every rule must exist once per shell tool
+
+A `Bash(...)` rule applies to the Bash tool only. On Windows the PowerShell tool is often the main shell, and it needs its own copy of each rule: `PowerShell(...)`.
+
+`measured` in one setup (Claude Code 2.1.332, Windows 11), with a throwaway git repository in a temp folder:
+
+- With only `Bash(git reset --hard*)` in `deny`, `git reset --hard` run through the PowerShell tool **succeeded**.
+- After adding `PowerShell(git reset --hard*)` and `PowerShell(git push --force*)`, both were **refused**, and the change took effect without restarting the session.
+
+Use the real executable name where PowerShell has an alias: in PowerShell `sc` is an alias of `Set-Content`, so the service tool is `sc.exe`.
+
+### What was and was not tested
+
+- `measured`: file-read rules on decoys (a fake credentials file, a throwaway `.env`); the Bash and PowerShell `git reset --hard` / force-push behavior above.
+- `deduced` from the documented syntax, not individually tested: the `ask` rules, and the disk / boot / service tool rules.
+- Never test against your real secrets: use decoys.
 
 `deduced`, not tested: that `disableBypassPermissionsMode` blocks the bypass flag in every entry point. The key is correct per the docs; the desktop app and subagents were not checked.
 
 ## 4. Things this does not cover
 
-- A pattern can be matched on text only. Shell quoting tricks can sidestep a pattern.
+- **`Read(...)` / `Edit(...)` deny rules stop the file tools, not the shell.** `measured`: with `Read(//**/.env)` in `deny`, `cat` of a decoy `.env` through the Bash tool succeeded. If a file must be unreachable, add a sandbox, a `PreToolUse` hook that checks paths, or keep the secret outside the user account the agent runs as.
+- A pattern can be matched on text only. Shell quoting tricks can sidestep a pattern (`deduced`, not tested): `reg.exe`, `git -C <dir> push`, `cmd /c ...`, or a flag placed at the end (`git push origin main --force`) may not match a prefix pattern. The `ask` on `git push*` covers the last case.
+- Prefix patterns do match inside a compound command: a `PowerShell(git reset --hard*)` rule refused a command that started with `Set-Location ...; git reset --hard` (`measured`, one case).
 - MCP servers and plugins run with your permissions. Reading and scanning them before install is on you (see below).
 - A sandbox or a separate OS account is a stronger boundary than any list here.
 

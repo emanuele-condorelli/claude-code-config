@@ -1,6 +1,6 @@
 ---
 name: editor
-description: Implements a feature or change with a clear scope (several files, new logic) in an isolated worktree. Use after a search or a plan has made clear where to act.
+description: Implements a change of up to 5 files with a clear scope, in an isolated git worktree. Use after a search or a plan has made clear where to act. For longer slices (more than 5 files, new logic plus tests) use coder.
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: sonnet
 effort: medium
