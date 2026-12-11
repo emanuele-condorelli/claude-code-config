@@ -1,0 +1,10 @@
+# Never commit real config, backups, credentials or local overrides
+*.bak
+*.bak-*
+settings.json
+settings.local.json
+.credentials.json
+.claude.json
+.env
+.env.*
+*.orig

@@ -1,0 +1,30 @@
+# claude-code-config
+
+> A tested Claude Code configuration: a prompt-injection security baseline, a lean global CLAUDE.md, cost-aware subagents, and a method to reduce token and context-window cost without breaking features. Community project, not affiliated with Anthropic. Tested on Claude Code 2.1.332 (Windows 11). MIT license.
+
+## Docs
+
+- [Security model](docs/security-model.md): trust model against prompt injection; why each permissions.deny / ask rule exists.
+- [Prompt budget method](docs/prompt-budget-method.md): measure with /context, find unused tools from your own transcripts, cut in small batches, verify features, re-measure.
+- [Working principles](docs/working-principles.md): independent review, anti-loop, honest status labels, delegation to the cheapest agent.
+
+## Templates and rules
+
+- [Global CLAUDE.md template](templates/CLAUDE.global.md)
+- [Project CLAUDE.md template](templates/CLAUDE.project.md)
+- [Code rules (path-scoped)](rules/code.md)
+
+## Agents
+
+- [Agent catalogue](agents/README.md): architect, editor, coder, debugger, reviewer, security-auditor, test-writer, test-runner, verifier, quick-fix, doc-writer.
+
+## Examples
+
+- [Settings fragments](examples/settings/README.md): security baseline (deny/ask, bypass-mode lock), notification hooks.
+- [Notification hook](examples/hooks/notify.ps1): Windows toast on Stop / Notification.
+
+## Optional
+
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)

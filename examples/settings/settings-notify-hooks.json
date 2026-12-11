@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"<CLAUDE_HOME>/hooks/notify.ps1\" -Event Stop",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"<CLAUDE_HOME>/hooks/notify.ps1\" -Event Notification",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
